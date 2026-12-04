@@ -4,539 +4,913 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071326">
+<meta name="theme-color" content="#050b1b">
 <title>My Profile | SwiftPays</title>
 
 <style>
-:root {
-  --bg:#071326;
-  --card:#0d1b30;
-  --blue:#16b9ff;
-  --cyan:#57e5ff;
-  --text:#eef8ff;
-  --muted:#8ea8c3;
-  --border:rgba(102,190,255,.18);
+:root{
+ --bg:#050b1b;
+ --panel:#0b1730;
+ --panel2:#0e2042;
+ --blue:#087cff;
+ --cyan:#20d9ff;
+ --text:#eaf4ff;
+ --muted:#9bb2d2;
+ --border:#1b4d83;
+ --green:#36e0b0;
+ --red:#ff647c;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-  margin:0;
-  background:radial-gradient(circle at top,#12375a,#071326 65%);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+ margin:0;
+ min-height:100vh;
+ font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 5% 0%,#087cff35,transparent 35%),
+ radial-gradient(ellipse at 95% 90%,#00cfff1c,transparent 35%),
+ var(--bg);
+ color:var(--text);
 }
 button,input{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.page{
+ max-width:850px;
+ margin:auto;
+ padding:20px 16px 55px;
+}
+
+/* HEADER */
 .topbar{
-  height:68px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 16px;
-  background:#06101fee;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:5;
+ height:64px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ position:relative;
+ z-index:100;
+ margin-bottom:22px;
+}
+.menu-toggle{
+ width:45px;
+ height:45px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:5px;
+ border:1px solid var(--border);
+ border-radius:14px;
+ background:#0b1930;
+ box-shadow:0 5px 20px #0003;
+}
+.menu-toggle span{
+ display:block;
+ width:19px;
+ height:2px;
+ border-radius:5px;
+ background:var(--cyan);
+ transition:transform .35s ease,opacity .25s ease;
+}
+.menu-toggle.active span:nth-child(1){
+ transform:translateY(7px) rotate(45deg);
+}
+.menu-toggle.active span:nth-child(2){
+ opacity:0;
+ transform:scaleX(0);
+}
+.menu-toggle.active span:nth-child(3){
+ transform:translateY(-7px) rotate(-45deg);
 }
 .brand{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:19px;
-  font-weight:bold;
+ font-size:23px;
+ font-weight:950;
+ letter-spacing:-.8px;
+ text-shadow:0 0 20px #087cff55;
 }
-.brand img{width:36px;height:36px;object-fit:contain}
-.icon-btn{
-  width:42px;height:42px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:#10243c;
-  color:white;
-  font-size:20px;
+.brand span{color:var(--cyan)}
+.dashboard-btn{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ padding:11px 13px;
+ border:1px solid #1768a9;
+ border-radius:12px;
+ color:var(--cyan);
+ background:linear-gradient(145deg,#10294a,#0b1930);
+ font-size:13px;
+ font-weight:850;
+ transition:.25s;
 }
-.dots{display:flex;gap:4px;justify-content:center}
-.dots i{
-  width:5px;height:5px;
-  background:var(--cyan);
-  border-radius:50%;
-  animation:pulse 1s infinite alternate;
+.dashboard-btn:hover{
+ border-color:var(--cyan);
+ box-shadow:0 0 18px #20d9ff30;
+ transform:translateY(-2px);
 }
-.dots i:nth-child(2){animation-delay:.2s}
-.dots i:nth-child(3){animation-delay:.4s}
-@keyframes pulse{to{opacity:.3;transform:translateY(-3px)}}
+.dashboard-btn span{font-size:18px}
 
-main{width:min(720px,calc(100% - 28px));margin:28px auto 50px}
-.heading{font-size:26px;margin:0 0 6px}
-.sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+/* ANIMATED MENU */
+.menu-overlay{
+ position:fixed;
+ inset:0;
+ z-index:110;
+ background:#0008;
+ opacity:0;
+ visibility:hidden;
+ transition:.25s;
+}
+.menu-overlay.open{
+ opacity:1;
+ visibility:visible;
+}
+.menu-panel{
+ position:fixed;
+ z-index:120;
+ top:75px;
+ left:max(16px,calc((100vw - 850px)/2 + 16px));
+ width:min(285px,calc(100vw - 32px));
+ padding:13px;
+ border:1px solid #245b8c;
+ border-radius:19px;
+ background:linear-gradient(145deg,#102443,#07142b);
+ box-shadow:0 20px 65px #000a,0 0 25px #087cff20;
+ opacity:0;
+ visibility:hidden;
+ transform:translateY(-14px) scale(.94);
+ transform-origin:top left;
+ transition:opacity .28s ease,transform .28s ease,visibility .28s;
+}
+.menu-panel.open{
+ opacity:1;
+ visibility:visible;
+ transform:translateY(0) scale(1);
+}
+.menu-heading{
+ padding:9px 11px 13px;
+ color:var(--cyan);
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:1.5px;
+}
+.menu-link,.menu-logout{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px 12px;
+ margin:3px 0;
+ border:0;
+ border-radius:11px;
+ background:transparent;
+ color:#eaf4ff;
+ font-size:14px;
+ text-align:left;
+ transition:background .2s,color .2s,transform .2s;
+}
+.menu-link:hover,.menu-logout:hover{
+ background:#12345a;
+ color:var(--cyan);
+ transform:translateX(4px);
+}
+.menu-link .menu-icon{width:22px;text-align:center}
+.menu-divider{height:1px;background:#1b3b64;margin:10px 4px}
+.menu-logout{color:#ff8294}
+
+/* CARDS */
 .card{
-  background:linear-gradient(145deg,#10243d,#09182b);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:20px;
-  margin-bottom:15px;
+ padding:22px;
+ margin-bottom:17px;
+ border:1px solid var(--border);
+ border-radius:21px;
+ background:linear-gradient(145deg,#0d1d38ed,#081329f5);
+ box-shadow:0 15px 45px #0003,0 0 24px #087cff0c;
 }
-.profile-head{display:flex;align-items:center;gap:16px}
-.avatar-wrap{position:relative}
+.card-title{
+ margin:0 0 19px;
+ font-size:17px;
+ font-weight:900;
+ letter-spacing:-.2px;
+}
+.muted{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.65;
+}
+
+/* PROFILE HERO */
+.hero{
+ position:relative;
+ overflow:hidden;
+ text-align:center;
+ padding:30px 20px 25px;
+}
+.hero:before{
+ content:"";
+ position:absolute;
+ width:220px;
+ height:220px;
+ top:-145px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#087cff35;
+ filter:blur(50px);
+ pointer-events:none;
+}
+.avatar-wrap{
+ position:relative;
+ display:inline-block;
+ margin-bottom:8px;
+}
 .avatar{
-  width:78px;height:78px;
-  object-fit:cover;
-  border-radius:20px;
-  border:1px solid var(--cyan);
-  padding:3px;
+ width:112px;
+ height:112px;
+ display:block;
+ border-radius:50%;
+ object-fit:cover;
+ border:3px solid var(--cyan);
+ padding:3px;
+ background:#10294a;
+ box-shadow:0 0 0 7px #20d9ff12,0 0 28px #20d9ff35;
 }
-.camera{
-  position:absolute;right:-5px;bottom:-5px;
-  width:29px;height:29px;
-  border:2px solid #10243c;
-  border-radius:9px;
-  background:var(--blue);
+.online-dot{
+ position:absolute;
+ right:6px;
+ bottom:8px;
+ width:17px;
+ height:17px;
+ border:3px solid #0b1930;
+ border-radius:50%;
+ background:var(--green);
+ box-shadow:0 0 12px #36e0b0;
 }
-.profile-head h2{font-size:19px;margin:0 0 5px}
-.profile-head p{font-size:12px;color:var(--muted);margin:0}
-.small-actions{display:flex;gap:8px;margin-top:10px}
-.mini{
-  padding:7px 10px;
-  border-radius:9px;
-  border:1px solid var(--border);
-  background:#102945;
-  color:#bfefff;
-  font-size:12px;
+.hero-name{
+ margin:13px 0 5px;
+ font-size:24px;
+ font-weight:950;
+ letter-spacing:-.5px;
+ overflow-wrap:anywhere;
 }
-.section-title{font-size:15px;margin:0 0 17px}
-.field{margin-bottom:16px}
+.hero-id{font-size:12px;color:var(--muted)}
+.status-badge{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin-top:13px;
+ padding:7px 13px;
+ border:1px solid #176b61;
+ border-radius:30px;
+ background:#063d3544;
+ color:var(--green);
+ font-size:11px;
+ font-weight:850;
+}
+.status-badge:before{
+ content:"";
+ width:6px;height:6px;
+ border-radius:50%;
+ background:var(--green);
+ box-shadow:0 0 8px var(--green);
+}
+.photo-actions{
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:20px;
+}
+.photo-btn,.primary-btn,.secondary-btn,.danger-btn{
+ border:1px solid transparent;
+ border-radius:11px;
+ padding:12px 16px;
+ font-size:12px;
+ font-weight:850;
+ transition:.2s;
+}
+.photo-btn,.secondary-btn{
+ background:#10294a;
+ border-color:#285889;
+ color:#d9edff;
+}
+.photo-btn:hover,.secondary-btn:hover{
+ border-color:var(--cyan);
+ color:var(--cyan);
+}
+.primary-btn{
+ background:linear-gradient(110deg,#087cff,#00bfff);
+ color:white;
+ box-shadow:0 8px 22px #087cff35;
+}
+.primary-btn:hover{
+ transform:translateY(-2px);
+ box-shadow:0 10px 28px #087cff55;
+}
+.danger-btn{
+ background:#76263b;
+ color:#fff;
+ border-color:#a83b55;
+}
+.primary-btn:disabled{opacity:.6;cursor:wait}
+.hidden{display:none!important}
+
+/* FORM */
+.field{margin:17px 0}
 .field label{
-  display:block;
-  color:#a9c1d8;
-  font-size:12px;
-  margin-bottom:8px;
+ display:block;
+ margin-bottom:8px;
+ color:#d7eaff;
+ font-size:12px;
+ font-weight:850;
 }
-.input-wrap{
-  display:flex;
-  align-items:center;
-  background:#071629;
-  border:1px solid var(--border);
-  border-radius:12px;
-  overflow:hidden;
+.input-row{display:flex;gap:8px}
+.field input{
+ width:100%;
+ height:49px;
+ padding:0 13px;
+ border:1px solid #285889;
+ border-radius:12px;
+ outline:none;
+ background:#08172e;
+ color:white;
+ font-size:14px;
 }
-.input-wrap input{
-  width:100%;
-  min-width:0;
-  padding:14px;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:white;
+.field input:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 0 3px #20d9ff18;
 }
-.input-wrap input:disabled{opacity:1;color:#b8cce0}
-.reveal{
-  border:0;
-  background:none;
-  color:var(--cyan);
-  padding:10px 13px;
+.field input:disabled{opacity:.75}
+.toggle-btn{
+ min-width:48px;
+ border:1px solid #285889;
+ border-radius:12px;
+ background:#10294a;
+ color:var(--cyan);
 }
-.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
-.primary{
-  border:0;
-  border-radius:11px;
-  padding:12px 18px;
-  background:linear-gradient(100deg,#078de8,#22d0ed);
-  color:#001426;
-  font-weight:bold;
-}
-.link-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:14px 0;
-  border-bottom:1px solid var(--border);
-  color:white;
-  text-decoration:none;
-}
-.link-row:last-child{border:0;padding-bottom:0}
-.link-left{display:flex;align-items:center;gap:12px}
-.link-icon{
-  width:39px;height:39px;
-  border-radius:12px;
-  background:#102c49;
-  display:grid;
-  place-items:center;
-  color:var(--cyan);
-}
-.link-row small{
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-  margin-top:4px;
-}
-.arrow{color:var(--cyan);font-size:22px}
-.logout{
-  width:100%;
-  border:1px solid #ff647c55;
-  background:#ff647c12;
-  color:#ff9aaa;
-  border-radius:12px;
-  padding:14px;
-  font-weight:bold;
-}
-.toast{
-  position:fixed;
-  left:50%;bottom:22px;
-  transform:translate(-50%,15px);
-  background:#12304a;
-  border:1px solid #57e5ff55;
-  padding:12px 16px;
-  border-radius:12px;
-  opacity:0;
-  transition:.2s;
-  z-index:20;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.form-note{margin-top:7px}
 
-/* Drawer */
-.backdrop{
-  position:fixed;inset:0;
-  background:#0009;
-  z-index:10;
-  display:none;
+/* INFO ROWS */
+.info-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:15px 0;
+ border-bottom:1px solid #1b3b64;
 }
-.backdrop.open{display:block}
-.drawer{
-  position:absolute;
-  inset:0 auto 0 0;
-  width:min(325px,88vw);
-  padding:20px;
-  background:#08182b;
-  border-right:1px solid var(--border);
-  transform:translateX(-105%);
-  transition:.25s;
-  overflow:auto;
+.info-row:last-child{border-bottom:0}
+.info-label{
+ font-size:13px;
+ font-weight:850;
 }
-.backdrop.open .drawer{transform:translateX(0)}
-.drawer-top{display:flex;justify-content:space-between;align-items:center}
-.drawer-brand{display:flex;align-items:center;gap:8px;font-weight:bold}
-.drawer-brand img{width:32px}
-.drawer-label{
-  font-size:10px;
-  letter-spacing:2px;
-  color:#6686a5;
-  margin:25px 0 11px;
+.info-sub{
+ margin-top:4px;
+ color:var(--muted);
+ font-size:11px;
 }
-.drawer-user{
-  display:flex;align-items:center;gap:10px;
-  padding:12px;
-  background:#10243c;
-  border:1px solid var(--border);
-  border-radius:13px;
+.info-value{
+ text-align:right;
+ color:#dcecff;
+ font-size:12px;
+ font-weight:800;
+ overflow-wrap:anywhere;
 }
-.drawer-user img{width:42px;height:42px;object-fit:cover;border-radius:11px}
-.drawer-user strong{display:block;font-size:13px}
-.drawer-user small{color:var(--muted);font-size:11px}
-.drawer-link{
-  display:block;
-  padding:12px;
-  border-radius:10px;
-  color:#d9ebf8;
-  text-decoration:none;
-  font-size:14px;
+.link-value{color:var(--cyan)}
+.status-message{
+ min-height:21px;
+ margin-top:12px;
+ color:var(--cyan);
+ font-size:12px;
+ overflow-wrap:anywhere;
 }
-.drawer-link:hover{background:#102a46}
-.drawer-logout{margin-top:20px}
+.status-message.error{color:var(--red)}
+.status-message.success{color:var(--green)}
+.security-link{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:16px 0;
+ border-bottom:1px solid #1b3b64;
+}
+.security-link:last-child{border-bottom:0}
+.security-link strong{font-size:13px}
+.security-link small{
+ display:block;
+ margin-top:5px;
+ color:var(--muted);
+ font-size:11px;
+}
+.security-link a{
+ color:var(--cyan);
+ font-size:12px;
+ font-weight:850;
+ white-space:nowrap;
+}
+.full-btn{width:100%;margin-top:19px}
 
-@media(max-width:500px){
-  main{margin-top:23px}
-  .card{padding:17px}
-  .avatar{width:70px;height:70px}
+/* FOOTER */
+.footer{
+ padding:12px;
+ text-align:center;
+ color:#7189a9;
+ font-size:10px;
+ letter-spacing:.4px;
+}
+
+@media(max-width:520px){
+ .page{padding:13px 12px 40px}
+ .topbar{height:58px;margin-bottom:16px}
+ .brand{font-size:20px}
+ .menu-toggle{width:42px;height:42px}
+ .dashboard-btn{padding:10px 10px;font-size:12px}
+ .card{padding:18px;border-radius:18px}
+ .hero{padding:25px 15px}
+ .avatar{width:100px;height:100px}
+ .hero-name{font-size:22px}
+ .photo-btn{padding:11px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{
+  scroll-behavior:auto!important;
+  transition:none!important;
+  animation:none!important;
+ }
 }
 </style>
 </head>
 
 <body>
 
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<nav class="menu-panel" id="menuPanel" aria-hidden="true">
+ <div class="menu-heading">SWIFTPAYS MENU</div>
+
+ <a class="menu-link" href="/dashboard">
+  <span class="menu-icon">🏠</span> Dashboard
+ </a>
+
+ <a class="menu-link" href="#personal">
+  <span class="menu-icon">👤</span> Personal Information
+ </a>
+
+ <a class="menu-link" href="#account">
+  <span class="menu-icon">🛡️</span> Account Information
+ </a>
+
+ <a class="menu-link" href="#security">
+  <span class="menu-icon">🔐</span> Security
+ </a>
+
+ <div class="menu-divider"></div>
+
+ <button class="menu-logout" id="menuLogout">
+  <span class="menu-icon">↪</span> Logout
+ </button>
+</nav>
+
+<main class="page">
+
 <header class="topbar">
-  <button class="icon-btn" id="menuBtn" aria-label="Open menu">
-    <span class="dots"><i></i><i></i><i></i></span>
-  </button>
 
-  <div class="brand">
-    <img src="https://swiftpays.pages.dev/logo.png" alt="SwiftPays">
-    <span>SwiftPays</span>
-  </div>
+ <button class="menu-toggle" id="menuToggle"
+  aria-label="Open navigation menu"
+  aria-expanded="false">
+  <span></span>
+  <span></span>
+  <span></span>
+ </button>
 
-  <button class="icon-btn" onclick="toast('Notifications are not connected yet.')">
-    ♧
-  </button>
+ <div class="brand">Swift<span>Pays</span></div>
+
+ <a class="dashboard-btn" href="/dashboard">
+  <span>⌂</span> Dashboard
+ </a>
+
 </header>
 
-<main>
-  <h1 class="heading">My Profile</h1>
-  <p class="sub">Manage your personal information and account access.</p>
+<!-- PROFILE HERO -->
+<section class="card hero">
 
-  <!-- PROFILE PHOTO -->
-  <section class="card">
-    <div class="profile-head">
-      <div class="avatar-wrap">
-        <img class="avatar" id="avatar"
-          src="https://swiftpays.pages.dev/logo.png" alt="Profile photo">
+ <div class="avatar-wrap">
+  <img id="avatar" class="avatar"
+   src="https://swiftpays.pages.dev/logo.png"
+   alt="Profile photo">
+  <span class="online-dot"></span>
+ </div>
 
-        <button class="camera" id="uploadBtn">＋</button>
-        <input id="photoInput" type="file" accept="image/*" hidden>
-      </div>
+ <h1 class="hero-name" id="displayName">Loading Profile...</h1>
+ <div class="hero-id" id="displayId">Customer ID: —</div>
 
-      <div>
-        <h2 id="displayName">SwiftPays User</h2>
-        <p>Account profile</p>
+ <div class="status-badge" id="accountBadge">Checking account</div>
 
-        <div class="small-actions">
-          <button class="mini" id="changePhoto">Upload photo</button>
-          <button class="mini" id="resetPhoto">Reset logo</button>
-        </div>
-      </div>
-    </div>
-  </section>
+ <div class="photo-actions">
+  <button class="photo-btn" id="uploadBtn">📷 Change Photo</button>
+  <button class="photo-btn" id="resetPhoto">↻ Reset Photo</button>
+ </div>
 
-  <!-- PERSONAL INFORMATION -->
-  <section class="card">
-    <h3 class="section-title">Personal Information</h3>
+ <input type="file" id="photoInput"
+  accept="image/png,image/jpeg,image/webp"
+  class="hidden">
 
-    <div class="field">
-      <label for="fullName">Full Name</label>
-      <div class="input-wrap">
-        <input id="fullName" maxlength="60" placeholder="Enter your name">
-      </div>
-    </div>
+ <p class="muted" style="margin:12px 0 0">
+  JPG, PNG or WebP · Maximum 2 MB
+ </p>
+</section>
 
-    <div class="field">
-      <label for="mobile">Mobile Number</label>
-      <div class="input-wrap">
-        <input id="mobile" disabled>
-        <button class="reveal" id="toggleMobile" type="button">Show</button>
-      </div>
-      <div class="note">Your registered mobile number cannot be changed here.</div>
-    </div>
+<!-- PERSONAL INFORMATION -->
+<section class="card" id="personal">
 
-    <button class="primary" id="saveProfile">Save Changes</button>
+ <h2 class="card-title">👤 Personal Information</h2>
 
-    <p class="note">
-      Name and photo changes are currently saved in this browser only.
-      Backend profile syncing is not connected yet.
-    </p>
-  </section>
+ <div class="field">
+  <label for="nameInput">FULL NAME</label>
+  <input id="nameInput" type="text"
+   maxlength="80" minlength="2"
+   placeholder="Enter your full name"
+   autocomplete="name">
+ </div>
 
-  <!-- SECURITY -->
-  <section class="card">
-    <h3 class="section-title">Security &amp; Account</h3>
+ <div class="field">
+  <label for="mobileInput">REGISTERED MOBILE NUMBER</label>
 
-    <a class="link-row" href="https://swiftpays.pages.dev/change-password">
-      <span class="link-left">
-        <span class="link-icon">🔐</span>
-        <span>
-          <strong>Change Password</strong>
-          <small>Update your account password</small>
-        </span>
-      </span>
-      <span class="arrow">›</span>
-    </a>
+  <div class="input-row">
+   <input id="mobileInput" type="password"
+    value="" disabled autocomplete="off">
+   <button class="toggle-btn" id="mobileToggle"
+    type="button" aria-label="Show mobile number">👁</button>
+  </div>
 
-    <a class="link-row" href="https://swiftpays.pages.dev/change-pin">
-      <span class="link-left">
-        <span class="link-icon">⌁</span>
-        <span>
-          <strong>Change PIN</strong>
-          <small>Update your 6-digit security PIN</small>
-        </span>
-      </span>
-      <span class="arrow">›</span>
-    </a>
-  </section>
+  <div class="muted form-note">
+   Your registered mobile number is read-only.
+  </div>
+ </div>
 
-  <!-- LOGOUT -->
-  <section class="card">
-    <h3 class="section-title">Session</h3>
-    <button class="logout" id="logoutBtn">Log Out</button>
-    <p class="note">This clears the SwiftPays login session from this browser.</p>
-  </section>
-</main>
+ <button class="primary-btn" id="saveName">
+  Save Changes →
+ </button>
 
-<!-- SIDE DRAWER -->
-<div class="backdrop" id="backdrop">
-  <aside class="drawer">
-    <div class="drawer-top">
-      <div class="drawer-brand">
-        <img src="https://swiftpays.pages.dev/logo.png" alt="">
-        SwiftPays
-      </div>
-      <button class="icon-btn" id="closeDrawer">×</button>
-    </div>
+ <div class="status-message" id="profileStatus"
+  role="status" aria-live="polite"></div>
+</section>
 
-    <div class="drawer-label">NAVIGATE</div>
+<!-- ACCOUNT INFORMATION -->
+<section class="card" id="account">
 
-    <div class="drawer-user">
-      <img id="drawerAvatar" src="https://swiftpays.pages.dev/logo.png" alt="">
-      <div>
-        <strong id="drawerName">SwiftPays User</strong>
-        <small>My Account</small>
-      </div>
-    </div>
+ <h2 class="card-title">🛡️ Account Information</h2>
 
-    <div class="drawer-label">MAIN MENU</div>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/dashboard">⌂ &nbsp; Dashboard</a>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/send-money">⇄ &nbsp; Send Money</a>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/add-money">＋ &nbsp; Add Money</a>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/withdrawal">↗ &nbsp; Withdrawal</a>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/transactions">▤ &nbsp; Transaction History</a>
+ <div class="info-row">
+  <div>
+   <div class="info-label">Account Status</div>
+   <div class="info-sub">Current account status</div>
+  </div>
+  <div class="info-value" id="statusText">—</div>
+ </div>
 
-    <div class="drawer-label">DEVELOPER &amp; SUPPORT</div>
-    <a class="drawer-link" href="https://swiftpays.pages.dev/api-docs">⌘ &nbsp; API Documentation</a>
-    <a class="drawer-link" href="https://t.me/SwiftPaysUpdates">◉ &nbsp; Official Channel</a>
-    <a class="drawer-link" href="https://t.me/SwiftPaysBot">✉ &nbsp; Help &amp; Support</a>
+ <div class="info-row">
+  <div>
+   <div class="info-label">Telegram Account</div>
+   <div class="info-sub" id="telegramText">Checking connection...</div>
+  </div>
+  <div class="info-value link-value" id="telegramStatus">—</div>
+ </div>
 
-    <button class="logout drawer-logout" id="drawerLogout">Log Out</button>
-  </aside>
+ <div class="info-row">
+  <div>
+   <div class="info-label">Telegram Alerts</div>
+   <div class="info-sub">Notification preference</div>
+  </div>
+  <div class="info-value" id="alertStatus">—</div>
+ </div>
+
+ <div class="info-row">
+  <div>
+   <div class="info-label">Customer ID</div>
+   <div class="info-sub">Your unique SwiftPays ID</div>
+  </div>
+  <div class="info-value" id="customerId">—</div>
+ </div>
+
+ <div class="info-row">
+  <div>
+   <div class="info-label">Member Since</div>
+   <div class="info-sub">Account creation date</div>
+  </div>
+  <div class="info-value" id="createdAt">—</div>
+ </div>
+
+</section>
+
+<!-- SECURITY -->
+<section class="card" id="security">
+
+ <h2 class="card-title">🔐 Security & Account</h2>
+
+ <div class="security-link">
+  <div>
+   <strong>Change Password</strong>
+   <small>Update your login password</small>
+  </div>
+  <a href="https://swiftpays.pages.dev/change-password">
+   Open →
+  </a>
+ </div>
+
+ <div class="security-link">
+  <div>
+   <strong>Change S-PIN</strong>
+   <small>Update your 6-digit security PIN</small>
+  </div>
+  <a href="https://swiftpays.pages.dev/change-pin">
+   Open →
+  </a>
+ </div>
+
+ <div class="security-link">
+  <div>
+   <strong>Dashboard</strong>
+   <small>Return to your wallet</small>
+  </div>
+  <a href="/dashboard">Open →</a>
+ </div>
+
+ <button class="danger-btn full-btn" id="logoutBtn">
+  ↪ Logout from SwiftPays
+ </button>
+
+</section>
+
+<div class="footer">
+ SWIFTPAYS · SECURE DIGITAL PAYMENTS
 </div>
 
-<div class="toast" id="toast"></div>
+</main>
 
 <script>
-const LOGO = "https://swiftpays.pages.dev/logo.png";
-const $ = id => document.getElementById(id);
+"use strict";
 
-let mobileVisible = false;
-let toastTimer;
+/* CONFIG */
+const API="https://swiftpay-api-6azu.onrender.com";
+const DEFAULT_PHOTO="https://swiftpays.pages.dev/logo.png";
 
-function toast(message) {
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    $("toast").classList.remove("show");
-  }, 2500);
+let currentUser={};
+let mobileVisible=false;
+
+/* AUTH */
+function getToken(){
+ return localStorage.getItem("swiftpays_token") ||
+        sessionStorage.getItem("swiftpays_token") || "";
 }
 
-function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem("swiftpays_user") || "{}");
-  } catch {
-    return {};
-  }
+function logout(){
+ localStorage.removeItem("swiftpays_token");
+ sessionStorage.removeItem("swiftpays_token");
+ localStorage.removeItem("swiftpays_user");
+ sessionStorage.removeItem("swiftpays_user");
+ location.replace("/login.html");
 }
 
-const user = getUser();
-const name = user.name || user.full_name || user.username || "SwiftPays User";
-const phone = user.mobile || user.phone || user.mobile_number || "";
-
-$("fullName").value = name === "SwiftPays User" ? "" : name;
-$("displayName").textContent = name;
-$("drawerName").textContent = name;
-
-$("mobile").dataset.raw = phone;
-$("mobile").value = phone
-  ? phone.replace(/^(\d{4})\d+(\d{2})$/, "$1••••$2")
-  : "Not available";
-
-function setPhoto(src) {
-  $("avatar").src = src;
-  $("drawerAvatar").src = src;
+if(!getToken()){
+ logout();
 }
 
-if (user.profile_photo) setPhoto(user.profile_photo);
+/* API */
+async function api(path,options={}){
+ const token=getToken();
 
-const savedPhoto = localStorage.getItem("swiftpays_profile_photo");
-if (savedPhoto) setPhoto(savedPhoto);
+ if(!token){
+  logout();
+  throw new Error("Please login again.");
+ }
 
-// Upload photo
-$("uploadBtn").onclick = $("changePhoto").onclick = () => {
-  $("photoInput").click();
-};
-
-$("photoInput").onchange = event => {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    return toast("Select a valid image.");
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
   }
+ });
 
-  if (file.size > 3 * 1024 * 1024) {
-    return toast("Image must be under 3 MB.");
-  }
+ const data=await response.json().catch(()=>({
+  detail:"Invalid server response."
+ }));
 
-  const reader = new FileReader();
+ if(response.status===401 || response.status===403){
+  logout();
+  throw new Error(data.detail||"Session expired.");
+ }
 
-  reader.onload = () => {
-    setPhoto(reader.result);
-    localStorage.setItem("swiftpays_profile_photo", reader.result);
-    toast("Photo saved on this device.");
-  };
+ if(!response.ok){
+  throw new Error(data.detail||data.message||"Request failed.");
+ }
 
-  reader.readAsDataURL(file);
-};
-
-// Reset logo
-$("resetPhoto").onclick = () => {
-  setPhoto(LOGO);
-  localStorage.removeItem("swiftpays_profile_photo");
-  toast("SwiftPays logo restored.");
-};
-
-// Show / hide mobile
-$("toggleMobile").onclick = () => {
-  const raw = $("mobile").dataset.raw || "Not available";
-  mobileVisible = !mobileVisible;
-
-  $("mobile").value = mobileVisible
-    ? raw
-    : raw.replace(/^(\d{4})\d+(\d{2})$/, "$1••••$2");
-
-  $("toggleMobile").textContent = mobileVisible ? "Hide" : "Show";
-};
-
-// Save name locally
-$("saveProfile").onclick = () => {
-  const newName = $("fullName").value.trim();
-
-  if (!newName) return toast("Please enter your name.");
-
-  const updatedUser = getUser();
-  updatedUser.name = newName;
-
-  localStorage.setItem("swiftpays_user", JSON.stringify(updatedUser));
-
-  $("displayName").textContent = newName;
-  $("drawerName").textContent = newName;
-
-  toast("Name saved on this device.");
-};
-
-// Logout
-function logout() {
-  if (!confirm("Are you sure you want to log out?")) return;
-
-  localStorage.removeItem("swiftpays_token");
-  localStorage.removeItem("swiftpays_user");
-
-  window.location.href = "https://swiftpays.pages.dev/login";
+ return data;
 }
 
-$("logoutBtn").onclick = logout;
-$("drawerLogout").onclick = logout;
+/* HELPERS */
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
 
-// Drawer
-$("menuBtn").onclick = () => {
-  $("backdrop").classList.add("open");
-};
+function setMessage(message,type=""){
+ const element=document.getElementById("profileStatus");
+ element.textContent=message;
+ element.className="status-message "+type;
+}
 
-$("closeDrawer").onclick = () => {
-  $("backdrop").classList.remove("open");
-};
+function maskMobile(value){
+ const number=String(value||"");
+ if(number.length<=4)return number;
+ return number.slice(0,2)+"XXXXXX"+number.slice(-2);
+}
 
-$("backdrop").onclick = event => {
-  if (event.target === $("backdrop")) {
-    $("backdrop").classList.remove("open");
+function formatDate(value){
+ if(!value)return "—";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "—";
+ return date.toLocaleDateString("en-IN",{
+  day:"2-digit",month:"short",year:"numeric"
+ });
+}
+
+/* LOAD PROFILE */
+async function loadProfile(){
+ try{
+  const result=await api("/user/me");
+  currentUser=result.user||{};
+
+  const u=currentUser;
+
+  setText("displayName",u.name||"SwiftPays User");
+  setText("displayId","Customer ID: "+(u.user_id||"—"));
+  setText("accountBadge",String(u.status||"active").toUpperCase());
+
+  document.getElementById("nameInput").value=u.name||"";
+  document.getElementById("mobileInput").value=maskMobile(u.mobile);
+
+  setText("statusText",u.status||"Active");
+  setText("customerId",u.user_id||"—");
+  setText("createdAt",formatDate(u.created_at));
+
+  const linked=Boolean(u.telegram_linked);
+
+  setText(
+   "telegramText",
+   linked
+    ? (u.telegram_username
+       ? "@"+u.telegram_username
+       : "Telegram account connected")
+    : "Telegram account not linked"
+  );
+
+  setText("telegramStatus",linked?"Linked":"Not Linked");
+  setText(
+   "alertStatus",
+   u.telegram_alerts_enabled?"Enabled":"Disabled"
+  );
+
+  setMessage("Profile loaded successfully.","success");
+
+ }catch(error){
+  setMessage(error.message,"error");
+ }
+}
+
+/* SAVE NAME */
+document.getElementById("saveName").addEventListener("click",async()=>{
+ const button=document.getElementById("saveName");
+ const name=document.getElementById("nameInput").value.trim();
+
+ if(name.length<2){
+  setMessage("Name must contain at least 2 characters.","error");
+  return;
+ }
+
+ if(name.length>80){
+  setMessage("Name cannot exceed 80 characters.","error");
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Saving...";
+ setMessage("Updating your profile...");
+
+ try{
+  const result=await api("/user/profile",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name})
+  });
+
+  currentUser.name=result.name||name;
+  setText("displayName",currentUser.name);
+  setMessage("Your profile has been updated successfully.","success");
+
+ }catch(error){
+  setMessage(error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Save Changes →";
+ }
+});
+
+/* MOBILE SHOW/HIDE */
+document.getElementById("mobileToggle").addEventListener("click",()=>{
+ const input=document.getElementById("mobileInput");
+ mobileVisible=!mobileVisible;
+
+ input.type=mobileVisible?"text":"password";
+ input.value=mobileVisible
+  ? String(currentUser.mobile||"")
+  : maskMobile(currentUser.mobile);
+
+ document.getElementById("mobileToggle").textContent=
+  mobileVisible?"🙈":"👁";
+});
+
+/* PHOTO PREVIEW */
+document.getElementById("uploadBtn").addEventListener("click",()=>{
+ document.getElementById("photoInput").click();
+});
+
+document.getElementById("photoInput").addEventListener("change",event=>{
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const allowed=["image/jpeg","image/png","image/webp"];
+
+ if(!allowed.includes(file.type)){
+  alert("Please select a JPG, PNG or WebP image.");
+  event.target.value="";
+  return;
+ }
+
+ if(file.size>2*1024*1024){
+  alert("Photo must be 2 MB or smaller.");
+  event.target.value="";
+  return;
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  const imageData=String(reader.result);
+  document.getElementById("avatar").src=imageData;
+
+  try{
+   localStorage.setItem("swiftpays_profile_preview",imageData);
+   setMessage("Photo preview updated in this browser.","success");
+  }catch(error){
+   setMessage("Preview updated, but browser storage is full.","error");
   }
-};
-</script>
+ };
 
-</body>
-  </html>
-  
+ reader.onerror=()=>{
+  setMessage("Unable to read selected photo.","error");
+ };
+
+ reader.readAsDataURL(file);
+});
+
+/* RESET PHOTO */
+document.getElementById("resetPhoto").addEventListener("click",()=>{
+ localStorage.removeItem("swiftpays_profile_preview");
+ document.getElementById("avatar").src=DEFAULT_PHOTO;
+ document.getElementById("photoInput").value="";
+ setMessage("Default SwiftPays logo restored.","success");
+});
+
+/* ANIMATED MENU */
+const menuToggle=document.getElementById("menuToggle");
+const menuPanel=document.getElementById("menuPanel");
+const menuOverlay=document.getElementById("menuOverlay");
+
+function openMenu(){
+ menuToggle.classList.add("active");
+ menuPanel.classList.add("open");
+ menuOverlay.classList.add("open");
+ menuToggle.setAttribute("aria-expanded","true");
+ menuPanel.setAttribute("aria-hidden","false");
+}
+
+function closeMenu(){
+ menuToggle.classList.remove("active");
+ menuPanel.classList.remove("open");
+ menuOverlay.classList.remove("open");
+ menuToggle.setAttribute("aria-expanded","false");
+ menuPanel.setAttribute("aria-hidden","true");
+}
+
+menuToggle.addEventListener("click",()=>{
+ menuPanel.classList.contains("open")?closeMenu():openMenu();
+});
+
+menuOverlay.addEventListener("click",closeMenu);
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeMenu();
+});
+
+menuPanel.querySelectorAll("a").forEach(link=>{
+ link.addEventListene
